@@ -1,26 +1,27 @@
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-
-const products = [
-  { id: 1, name: "Headphones", price: 79.99, category: "Electronics" },
-  { id: 2, name: "Sneakers", price: 120.0, category: "Footwear" },
-  { id: 3, name: "Smart Watch", price: 199.99, category: "Electronics" },
-  { id: 4, name: "Backpack", price: 89.99, category: "Bags" },
-  { id: 5, name: "Sunglasses", price: 55.0, category: "Accessories" },
-  { id: 6, name: "Keyboard", price: 149.99, category: "Electronics" },
-];
 
 function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [product, setProduct] = useState(null);
 
-  const product = products.find((p) => p.id === Number(id));
+  useEffect(() => {
+    fetch(`https://fakestoreapi.com/products/${id}`)
+      .then((res) => res.json())
+      .then((data) => setProduct(data));
+  }, [id]);
+
+  if (!product) return <p className="page">Loading...</p>;
 
   return (
-    <div>
-      <button onClick={() => navigate("/")}>← Back</button>
-      <h2>{product.name}</h2>
+    <div className="details-page">
+      <button className="back-btn" onClick={() => navigate("/")}>← Back</button>
+      <img src={product.image} alt={product.title} />
+      <h2>{product.title}</h2>
       <p>{product.category}</p>
       <p>${product.price}</p>
+      <p>{product.description}</p>
     </div>
   );
 }

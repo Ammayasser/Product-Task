@@ -1,48 +1,86 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import ProductDetails from "./ProductDetails";
 
-const products = [
-  { id: 1, name: "Headphones", price: 79.99, category: "Electronics" },
-  { id: 2, name: "Sneakers", price: 120.0, category: "Footwear" },
-  { id: 3, name: "Smart Watch", price: 199.99, category: "Electronics" },
-  { id: 4, name: "Backpack", price: 89.99, category: "Bags" },
-  { id: 5, name: "Sunglasses", price: 55.0, category: "Accessories" },
-  { id: 6, name: "Keyboard", price: 149.99, category: "Electronics" },
-];
-
+// ======= GET ALL PRODUCTS =======
 function ProductList() {
   const navigate = useNavigate();
-  const [cart, setCart] = useState([]);
+  const [products, setProducts] = useState([]);
 
-  const addToCart = (product) => {
-    setCart([...cart, product]);
-  };
+  useEffect(() => {
+    fetch("https://fakestoreapi.com/products")
+      .then((res) => res.json())
+      .then((data) => setProducts(data));
+  }, []);
 
   return (
-    <div>
-      <h2>Store</h2>
-      <p>Cart: {cart.length} items</p>
-
-      {products.map((p) => (
-        <div key={p.id} style={{ border: "1px solid #ddd", margin: 10, padding: 10 }}>
-          <h3>{p.name}</h3>
-          <p>{p.category}</p>
-          <p>${p.price}</p>
-          <button onClick={() => navigate(`/product/${p.id}`)}>Details</button>
-          <button onClick={() => addToCart(p)}>Add to Cart</button>
-        </div>
-      ))}
+    <div className="page">
+      <h2>All Products</h2>
+      <div className="grid">
+        {products.map((p) => (
+          <div key={p.id} className="card">
+            <img src={p.image} alt={p.title} />
+            <h3>{p.title}</h3>
+            <p>${p.price}</p>
+            <button onClick={() => navigate(`/product/${p.id}`)}>Details</button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
+// ======= CREATE A PRODUCT =======
+function CreateProduct() {
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("");
+  const [result, setResult] = useState(null);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    fetch("https://fakestoreapi.com/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, price }),
+    })
+      .then((res) => res.json())
+      .then((data) => setResult(data));
+  };
+
+  return (
+    <div className="create-page">
+      <h2>Create Product</h2>
+      <form onSubmit={handleSubmit}>
+        <input placeholder="Product name" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} />
+        <button type="submit">Create</button>
+      </form>
+
+      {result && (
+        <div className="result-box">
+          <p>✅ Product created!</p>
+          <p>ID: {result.id}</p>
+          <p>Name: {result.title}</p>
+          <p>Price: ${result.price}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ======= APP + ROUTES =======
 export default function App() {
   return (
     <BrowserRouter>
+      <nav>
+        <a href="/">All Products</a>
+        <a href="/create">Create Product</a>
+      </nav>
+
       <Routes>
         <Route path="/" element={<ProductList />} />
         <Route path="/product/:id" element={<ProductDetails />} />
+        <Route path="/create" element={<CreateProduct />} />
       </Routes>
     </BrowserRouter>
   );
