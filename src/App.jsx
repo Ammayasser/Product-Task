@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import ProductDetails from "./ProductDetails";
+import PageHeader from "./PageHeader";
 
 // ======= GET ALL PRODUCTS =======
 function ProductList() {
@@ -15,7 +16,7 @@ function ProductList() {
 
   return (
     <div className="page">
-      <h2>All Products</h2>
+      <PageHeader title="All Products" subtitle="Browse our full collection" color="#007bff" />
       <div className="grid">
         {products.map((p) => (
           <div key={p.id} className="card">

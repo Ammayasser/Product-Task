@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import PageHeader from "./PageHeader";
 
 function ProductDetails() {
   const { id } = useParams();
@@ -17,9 +18,8 @@ function ProductDetails() {
   return (
     <div className="details-page">
       <button className="back-btn" onClick={() => navigate("/")}>← Back</button>
+      <PageHeader title={product.title} subtitle={product.category} color="#28a745" />
       <img src={product.image} alt={product.title} />
-      <h2>{product.title}</h2>
-      <p>{product.category}</p>
       <p>${product.price}</p>
       <p>{product.description}</p>
     </div>
